@@ -2,14 +2,6 @@
   "name": "Weather to Google Sheets with AI summary",
   "nodes": [
     {
-      "id": "1",
-      "name": "Every 30 minutes",
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "position": [
-        0,
-        0
-      ],
       "parameters": {
         "rule": {
           "interval": [
@@ -19,28 +11,28 @@
             }
           ]
         }
-      }
+      },
+      "id": "d5321ed1-f169-440b-85b6-df88ad4448b7",
+      "name": "Every 30 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
     },
     {
-      "id": "2",
+      "parameters": {},
+      "id": "34d2338c-10dd-4e58-a7ad-c36344d0e36a",
       "name": "Test run",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
         0,
-        200
-      ],
-      "parameters": {}
+        208
+      ]
     },
     {
-      "id": "3",
-      "name": "Get weather",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        220,
-        0
-      ],
       "parameters": {
         "url": "https://api.openweathermap.org/data/2.5/weather",
         "authentication": "genericCredentialType",
@@ -59,17 +51,23 @@
           ]
         },
         "options": {}
+      },
+      "id": "5ae7f58b-57c5-4005-a4b7-1c9bfd38eac9",
+      "name": "Get weather",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "2FKH62CV2OJeWu61",
+          "name": "Query Auth account"
+        }
       }
     },
     {
-      "id": "4",
-      "name": "Extract fields",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        440,
-        0
-      ],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -112,17 +110,17 @@
           ]
         },
         "options": {}
-      }
+      },
+      "id": "af1379b2-a428-4121-95d2-e1d797d4d7de",
+      "name": "Extract fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        448,
+        0
+      ]
     },
     {
-      "id": "5",
-      "name": "AI summary",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        660,
-        0
-      ],
       "parameters": {
         "method": "POST",
         "url": "https://api.groq.com/openai/v1/chat/completions",
@@ -132,17 +130,23 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ model: 'openai/gpt-oss-20b', reasoning_effort: 'low', max_completion_tokens: 500, messages: [ { role: 'system', content: 'Write a weather summary in at most two short sentences. Use only the data given.' }, { role: 'user', content: JSON.stringify($json) } ] }) }}",
         "options": {}
+      },
+      "id": "14a84895-9446-42e9-baad-a65d4cd7f336",
+      "name": "AI summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        656,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2NOy1wN3oTiBOJQw",
+          "name": "Header Auth account"
+        }
       }
     },
     {
-      "id": "6",
-      "name": "Build row",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        880,
-        0
-      ],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -191,37 +195,127 @@
           ]
         },
         "options": {}
-      }
+      },
+      "id": "27330a50-f512-40de-a258-52f941032f7f",
+      "name": "Build row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        0
+      ]
     },
     {
-      "id": "7",
-      "name": "Save to Google Sheets",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
-      "position": [
-        1100,
-        0
-      ],
       "parameters": {
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "mode": "url",
-          "value": ""
+          "value": "https://docs.google.com/spreadsheets/d/1t2p6xY5HSjITnC10rkgdqq3T-JyK5Wn7Pxi2wBA0wqw/edit?gid=0#gid=0",
+          "mode": "url"
         },
         "sheetName": {
           "__rl": true,
-          "mode": "name",
-          "value": "Weather"
+          "value": "Weather",
+          "mode": "name"
         },
         "columns": {
           "mappingMode": "autoMapInputData",
-          "value": {}
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "city",
+              "displayName": "city",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "temperature_c",
+              "displayName": "temperature_c",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "humidity_pct",
+              "displayName": "humidity_pct",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "condition",
+              "displayName": "condition",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "wind_speed_ms",
+              "displayName": "wind_speed_ms",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         },
         "options": {}
+      },
+      "id": "50c440e9-4da3-4c98-92a1-58f6b92faedb",
+      "name": "Save to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1104,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UZYv3HkTZKUYoKfY",
+          "name": "Google Sheets account"
+        }
       }
     }
   ],
+  "pinData": {},
   "connections": {
     "Every 30 minutes": {
       "main": [
@@ -290,5 +384,17 @@
       ]
     }
   },
-  "settings": {}
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a9338710-9d6e-413e-b095-2d93c817e9fb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "92b2c9c06eee361a73a3419a59c04f33b61639e973d3957761d2fc4d94bf0a55"
+  },
+  "nodeGroups": [],
+  "id": "jiohKKOgcWx402hO",
+  "tags": []
 }
