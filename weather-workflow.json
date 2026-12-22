@@ -1,0 +1,294 @@
+{
+  "name": "Weather to Google Sheets with AI summary",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Every 30 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "2",
+      "name": "Test run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "3",
+      "name": "Get weather",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.openweathermap.org/data/2.5/weather",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "Bengaluru,IN"
+            },
+            {
+              "name": "units",
+              "value": "metric"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4",
+      "name": "Extract fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "timestamp",
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $now.setZone('Asia/Kolkata').toFormat('yyyy-MM-dd HH:mm:ss') }}"
+            },
+            {
+              "id": "city",
+              "name": "city",
+              "type": "string",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "id": "temperature_c",
+              "name": "temperature_c",
+              "type": "number",
+              "value": "={{ $json.main.temp }}"
+            },
+            {
+              "id": "humidity_pct",
+              "name": "humidity_pct",
+              "type": "number",
+              "value": "={{ $json.main.humidity }}"
+            },
+            {
+              "id": "condition",
+              "name": "condition",
+              "type": "string",
+              "value": "={{ $json.weather[0].description }}"
+            },
+            {
+              "id": "wind_speed_ms",
+              "name": "wind_speed_ms",
+              "type": "number",
+              "value": "={{ $json.wind.speed }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "5",
+      "name": "AI summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'openai/gpt-oss-20b', reasoning_effort: 'low', max_completion_tokens: 500, messages: [ { role: 'system', content: 'Write a weather summary in at most two short sentences. Use only the data given.' }, { role: 'user', content: JSON.stringify($json) } ] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "6",
+      "name": "Build row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "timestamp",
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $('Extract fields').item.json.timestamp }}"
+            },
+            {
+              "id": "city",
+              "name": "city",
+              "type": "string",
+              "value": "={{ $('Extract fields').item.json.city }}"
+            },
+            {
+              "id": "temperature_c",
+              "name": "temperature_c",
+              "type": "number",
+              "value": "={{ $('Extract fields').item.json.temperature_c }}"
+            },
+            {
+              "id": "humidity_pct",
+              "name": "humidity_pct",
+              "type": "number",
+              "value": "={{ $('Extract fields').item.json.humidity_pct }}"
+            },
+            {
+              "id": "condition",
+              "name": "condition",
+              "type": "string",
+              "value": "={{ $('Extract fields').item.json.condition }}"
+            },
+            {
+              "id": "wind_speed_ms",
+              "name": "wind_speed_ms",
+              "type": "number",
+              "value": "={{ $('Extract fields').item.json.wind_speed_ms }}"
+            },
+            {
+              "id": "summary",
+              "name": "summary",
+              "type": "string",
+              "value": "={{ $json.choices[0].message.content.trim() }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7",
+      "name": "Save to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Weather"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Every 30 minutes": {
+      "main": [
+        [
+          {
+            "node": "Get weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test run": {
+      "main": [
+        [
+          {
+            "node": "Get weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get weather": {
+      "main": [
+        [
+          {
+            "node": "Extract fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract fields": {
+      "main": [
+        [
+          {
+            "node": "AI summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI summary": {
+      "main": [
+        [
+          {
+            "node": "Build row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build row": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}
