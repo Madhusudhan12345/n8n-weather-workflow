@@ -2,7 +2,7 @@
 
 An n8n workflow that collects current weather every 30 minutes, writes a short AI summary, and stores each record in Google Sheets.
 
-**Google Sheet with stored records:** YOUR_SHEET_LINK
+**Google Sheet with stored records:** https://docs.google.com/spreadsheets/d/1t2p6xY5HSjITnC10rkgdqq3T-JyK5Wn7Pxi2wBA0wqw/edit?usp=sharing
 
 ## Architecture overview
 ```
